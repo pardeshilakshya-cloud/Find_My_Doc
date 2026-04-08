@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hello Patient – Bhopal Doctor Directory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:       #1a6fbf;
+      --primary-light: #e8f2fc;
+      --primary-mid:   #4a9ee8;
+      --accent:        #0d9488;
+      --bg:            #f0f6ff;
+      --card:          #ffffff;
+      --text:          #1a2a3a;
+      --subtext:       #5a7a94;
+      --border:        #d0e4f5;
+      --shadow:        0 4px 20px rgba(26,111,191,0.10);
+      --shadow-hover:  0 8px 32px rgba(26,111,191,0.18);
+      --radius:        16px;
+      --radius-sm:     10px;
+      --transition:    0.3s cubic-bezier(.4,0,.2,1);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero-banner {
+      background-image:
+        linear-gradient(135deg, rgba(26,111,191,0.88) 0%, rgba(13,148,136,0.82) 100%),
+        url("https://media.istockphoto.com/id/638647102/photo/health-is-wealth.jpg?s=612x612&w=0&k=20&c=Pww2DX93GOOQHftznNKQZeJBAeRh0ebjH3AB1FRBJmY=");
+      background-size: cover;
+      background-position: center;
+      padding: 56px 32px 48px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .hero-banner p {
+      font-size: 1rem;
+      opacity: 0.9;
+      max-width: 500px;
+      margin: 0 auto 28px;
+      animation: fadeDown 0.6s 0.1s ease both;
+    }
+
+    /* ── NAV TABS ── */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      animation: fadeDown 0.6s 0.2s ease both;
+    }
+
+    .nav-tab {
+      background: rgba(255,255,255,0.18);
+      border: 2px solid rgba(255,255,255,0.45);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 8px 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-tab:hover, .nav-tab.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    /* ── GLOBAL SEARCH ── */
+    .search-wrap {
+      max-width: 540px;
+      margin: -26px auto 0;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 15px 50px 15px 22px;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 32px rgba(26,111,191,0.18);
+      outline: none;
+      color: var(--text);
+      transition: box-shadow var(--transition);
+    }
+
+    .search-wrap input:focus { box-shadow: 0 8px 36px rgba(26,111,191,0.28); }
+
+    .search-icon {
+      position: absolute;
+      right: 36px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    /* ── MAIN CONTAINER ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 20px 70px;
+    }
+
+    section { display: none; }
+    section.active { display: block; animation: fadeUp 0.4s ease both; }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      font-size: 0.88rem;
+      color: var(--subtext);
+      margin-bottom: 26px;
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-eye    { background: #e0f2fe; color: #0369a1; }
+    .badge-pedia  { background: #fef9c3; color: #854d0e; }
+    .badge-neuro  { background: #ede9fe; color: #5b21b6; }
+    .badge-cardio { background: #fee2e2; color: #b91c1c; }
+    .badge-multi  { background: #d1fae5; color: #065f46; }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 18px;
+    }
+
+    .doctor-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .doctor-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px 16px 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-avatar {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+    }
+
+    .card-name-wrap { flex: 1; min-width: 0; }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-spec { margin-top: 4px; }
+
+    .card-toggle {
+      font-size: 1rem;
+      color: var(--primary-mid);
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .card-toggle.open { transform: rotate(180deg); }
+
+    /* ── ACCORDION ── */
+    .card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(.4,0,.2,1);
+      padding: 0 16px;
+    }
+
+    .card-body.open {
+      max-height: 280px;
+      padding: 0 16px 16px;
+    }
+
+    .card-divider { height: 1px; background: var(--border); margin-bottom: 12px; }
+
+    .card-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 9px;
+      font-size: 0.86rem;
+      color: var(--subtext);
+    }
+
+    .card-detail-icon { flex-shrink: 0; margin-top: 1px; }
+    .card-detail-text { color: var(--text); }
+
+    /* ── ACTION BUTTONS ── */
+    .card-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-action:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+    .btn-call      { background: var(--primary); color: #fff; }
+    .btn-whatsapp  { background: #25d366; color: #fff; }
+    .btn-maps      { background: #ea4335; color: #fff; }
+    .btn-no-contact {
+      background: var(--primary-light);
+      color: var(--subtext);
+      cursor: default;
+      font-size: 0.74rem;
+    }
+    .btn-no-contact:hover { transform: none; box-shadow: none; }
+
+    /* ── INFO TABLE ── */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .info-table th {
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 15px;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .info-table td {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .info-table tr:last-child td { border-bottom: none; }
+    .info-table tr:hover td { background: var(--primary-light); }
+    .info-table a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .info-table a:hover { text-decoration: underline; }
+
+    /* ── HOME BLOCKS ── */
+    .home-block { margin-bottom: 44px; }
+
+    .block-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* ── SUGGESTION BOX ── */
+    .suggestion-box {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      max-width: 620px;
+      box-shadow: var(--shadow);
+    }
+
+    .suggestion-box input[type="text"],
+    .suggestion-box textarea {
+      width: 100%;
+      padding: 11px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color var(--transition);
+      display: block;
+    }
+
+    .suggestion-box input:focus,
+    .suggestion-box textarea:focus { border-color: var(--primary-mid); }
+    .suggestion-box textarea { height: 88px; resize: vertical; }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.2s;
+    }
+
+    .btn-submit:hover { background: #155da1; transform: translateY(-2px); }
+
+    #suggestionsList { margin-top: 20px; max-height: 300px; overflow-y: auto; }
+
+    .suggestion-item {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 11px 15px;
+      margin-bottom: 10px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .suggestion-item .s-name { font-weight: 700; color: var(--primary); font-size: 0.85rem; }
+    .suggestion-item .s-text { color: var(--text); margin-top: 4px; font-size: 0.88rem; }
+    .suggestion-item .s-time { font-size: 0.73rem; color: var(--subtext); margin-top: 4px; }
+    .no-suggestions { color: var(--subtext); font-style: italic; font-size: 0.88rem; }
+
+    /* ── BACK BUTTON ── */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      padding: 9px 20px;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-bottom: 26px;
+      transition: background var(--transition), transform 0.2s;
+    }
+
+    .btn-back:hover { background: var(--border); transform: translateX(-3px); }
+
+    /* ── SECTION SEARCH ── */
+    .section-search-wrap {
+      position: relative;
+      max-width: 360px;
+      margin-bottom: 22px;
+    }
+
+    .section-search-wrap input {
+      width: 100%;
+      padding: 10px 40px 10px 17px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      background: var(--card);
+      outline: none;
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .section-search-wrap input:focus {
+      border-color: var(--primary-mid);
+      box-shadow: 0 0 0 3px rgba(74,158,232,0.13);
+    }
+
+    .section-search-icon {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* ── NO RESULT ── */
+    .no-result {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: var(--subtext);
+      font-size: 0.92rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .hero-banner { padding: 40px 16px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO BANNER ══ -->
+<div class="hero-banner">
+  <h1>🏥 Hello Visitors!</h1>
+  <p>Find the right doctor or specialist in Bhopal — with contacts, addresses &amp; directions.</p>
+  <div class="nav-tabs">
+    <button class="nav-tab active"  onclick="showSection('home',   this)">🏠 Home</button>
+    <button class="nav-tab"         onclick="showSection('optha',  this)">👁️ Eye Specialists</button>
+    <button class="nav-tab"         onclick="showSection('pedia',  this)">👶 Pediatrics</button>
+    <button class="nav-tab"         onclick="showSection('neuro',  this)">🧠 Neurology</button>
+    <button class="nav-tab"         onclick="showSection('cardio', this)">❤️ Cardiology</button>
+    <button class="nav-tab"         onclick="showSection('multi',  this)">🏨 Multi-Specialist</button>
+  </div>
+</div>
+
+<!-- ── GLOBAL SEARCH ── -->
+<div class="search-wrap">
+  <input type="text" id="globalSearch" placeholder="Search any doctor, hospital or specialty…" oninput="globalSearchFn()"/>
+  <span class="search-icon">🔍</span>
+</div>
+
+<div class="container">
+
+  <!-- ══ HOME ══ -->
+  <section id="home" class="active">
+
+    <div class="home-block">
+      <div class="block-heading">👁️ Recommended Eye Care Hospitals</div>
+      <table class="info-table">
+        <tr><th>Hospital</th><th>Address / Maps</th></tr>
+        <tr><td>Asg Eye Care</td><td><a href="https://www.google.com/maps/search/Asg+Eye+Care+Shivaji+Nagar+Bhopal" target="_blank">📍 Shivaji Nagar, near Arera Colony</a></td></tr>
+        <tr><td>Ajwani Eye Hospital</td><td><a href="https://www.google.com/maps/search/Ajwani+Eye+Hospital+Sindhi+Colony+Bhopal" target="_blank">📍 Sindhi Colony</a></td></tr>
+        <tr><td>Centre for Sight Hospital</td><td><a href="https://www.google.com/maps/search/Centre+for+Sight+Habibganj+Bhopal" target="_blank">📍 Habibganj</a></td></tr>
+        <tr><td>Prakash Eye Care and Laser Centre</td><td><a href="https://www.google.com/maps/search/Prakash+Eye+Care+MP+Nagar+Bhopal" target="_blank">📍 MP Nagar</a></td></tr>
+        <tr><td>Maatashri Netralaya</td><td><a href="https://www.google.com/maps/search/Maatashri+Netralaya+Gulmohar+Bhopal" target="_blank">📍 Gulmohar Colony Area</a></td></tr>
+      </table>
+    </div>
+
+    <div class="home-block">
+      <div class="block-heading">🏛️ Recommended Government Hospitals</div>
+      <p style="font-size:0.85rem;color:var(--subtext);margin-bottom:14px;">AIIMS is not included due to no listed contact number.</p>
+      <table class="info-table">
+        <tr><th>Hospital</th><th>Contact</th><th>Maps</th></tr>
+        <tr><td>Hamidia Hospital</td><td><a href="tel:7552660233">📞 755-2660233</a></td><td><a href="https://www.google.com/maps/search/Hamidia+Hospital+Bhopal" target="_blank">📍 View</a></td></tr>
+        <tr><td>BHMRC</td><td><a href="tel:7552742121">📞 755-2742121</a></td><td><a href="https://www.google.com/maps/search/BHMRC+Bhopal" target="_blank">📍 View</a></td></tr>
+        <tr><td>Sultania Zanana Hospital</td><td><a href="tel:7552660233">📞 755-2660233</a></td><td><a href="https://www.google.com/maps/search/Sultania+Zanana+Hospital+Bhopal" target="_blank">📍 View</a></td></tr>
+        <tr><td>Civil Hospital</td><td><a href="tel:7552551151">📞 755-2551151</a></td><td><a href="https://www.google.com/maps/search/Civil+Hospital+Bhopal" target="_blank">📍 View</a></td></tr>
+        <tr><td>Old Chirayu Hospital</td><td><a href="tel:919826090034">📞 +91 98260 90034</a></td><td><a href="https://www.google.com/maps/search/Old+Chirayu+Hospital+Bhopal" target="_blank">📍 View</a></td></tr>
+      </table>
+    </div>
+
+    <div class="home-block">
+      <div class="block-heading">📋 Full Doctors &amp; Hospitals Directory</div>
+      <p class="section-subtitle">Click any card to see details, call, WhatsApp, or open in Maps.</p>
+      <div class="cards-grid" id="home-grid"></div>
+      <div class="no-result" id="home-no-result">😕 No doctors found matching your search.</div>
+    </div>
+
+    <div class="home-block">
+      <div class="block-heading">💬 Suggestion Box</div>
+      <p style="font-size:0.88rem;color:var(--subtext);margin-bottom:14px;">Have feedback? Share it — everyone visiting can see it!</p>
+      <div class="suggestion-box">
+        <input type="text" id="suggestName" placeholder="Your name (optional)"/>
+        <textarea id="suggestText" placeholder="Write your suggestion or feedback here…"></textarea>
+        <button class="btn-submit" onclick="submitSuggestion()">✏️ Submit Suggestion</button>
+        <div id="suggestionsList">
+          <p class="no-suggestions">No suggestions yet. Be the first to share!</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══ OPHTHALMOLOGIST ══ -->
+  <section id="optha">
+    <button class="btn-back" onclick="showSection('home', null)">← Back to Home</button>
+    <div class="section-title">👁️ Ophthalmologist / Eye Specialists</div>
+    <p class="section-subtitle">Bhopal's trusted eye doctors and vision care centres.</p>
+    <div class="section-search-wrap">
+      <input type="text" placeholder="Search…" oninput="filterCards('optha-grid','optha-no-result',this.value)"/>
+      <span class="section-search-icon">🔍</span>
+    </div>
+    <div class="cards-grid" id="optha-grid"></div>
+    <div class="no-result" id="optha-no-result">😕 No results found.</div>
+  </section>
+
+  <!-- ══ PEDIATRICS ══ -->
+  <section id="pedia">
+    <button class="btn-back" onclick="showSection('home', null)">← Back to Home</button>
+    <div class="section-title">👶 Pediatrics / Child Specialists</div>
+    <p class="section-subtitle">Expert child care doctors across Bhopal.</p>
+    <div class="section-search-wrap">
+      <input type="text" placeholder="Search…" oninput="filterCards('pedia-grid','pedia-no-result',this.value)"/>
+      <span class="section-search-icon">🔍</span>
+    </div>
+    <div class="cards-grid" id="pedia-grid"></div>
+    <div class="no-result" id="pedia-no-result">😕 No results found.</div>
+  </section>
+
+  <!-- ══ NEUROLOGY ══ -->
+  <section id="neuro">
+    <button class="btn-back" onclick="showSection('home', null)">← Back to Home</button>
+    <div class="section-title">🧠 Neurologists / Neurosurgeons</div>
+    <p class="section-subtitle">Brain and nerve specialists in Bhopal.</p>
+    <div class="section-search-wrap">
+      <input type="text" placeholder="Search…" oninput="filterCards('neuro-grid','neuro-no-result',this.value)"/>
+      <span class="section-search-icon">🔍</span>
+    </div>
+    <div class="cards-grid" id="neuro-grid"></div>
+    <div class="no-result" id="neuro-no-result">😕 No results found.</div>
+  </section>
+
+  <!-- ══ CARDIOLOGY ══ -->
+  <section id="cardio">
+    <button class="btn-back" onclick="showSection('home', null)">← Back to Home</button>
+    <div class="section-title">❤️ Cardiologists</div>
+    <p class="section-subtitle">Heart specialists and cardiac care hospitals in Bhopal.</p>
+    <div class="section-search-wrap">
+      <input type="text" placeholder="Search…" oninput="filterCards('cardio-grid','cardio-no-result',this.value)"/>
+      <span class="section-search-icon">🔍</span>
+    </div>
+    <div class="cards-grid" id="cardio-grid"></div>
+    <div class="no-result" id="cardio-no-result">😕 No results found.</div>
+  </section>
+
+  <!-- ══ MULTI-SPECIALIST ══ -->
+  <section id="multi">
+    <button class="btn-back" onclick="showSection('home', null)">← Back to Home</button>
+    <div class="section-title">🏨 Multi-Specialist Hospitals &amp; Doctors</div>
+    <p class="section-subtitle">Wide-ranging specialists and multi-department hospitals.</p>
+    <div class="section-search-wrap">
+      <input type="text" placeholder="Search…" oninput="filterCards('multi-grid','multi-no-result',this.value)"/>
+      <span class="section-search-icon">🔍</span>
+    </div>
+    <div class="cards-grid" id="multi-grid"></div>
+    <div class="no-result" id="multi-no-result">😕 No results found.</div>
+  </section>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const doctors = [
+  // EYE
+  { name:"Dr. Sharma Eye Care",        spec:"Ophthalmologist",    addr:"MP Nagar",                        contact:null,           cat:"eye"    },
+  { name:"Shriram Eye Hospital",        spec:"Ophthalmologist",    addr:"Indrapuri",                       contact:null,           cat:"eye"    },
+  { name:"Bansal Vision Center",        spec:"Ophthalmologist",    addr:"Kolar Road",                      contact:null,           cat:"eye"    },
+  { name:"Dr. Riya Chauhan",            spec:"Eye Specialist",     addr:"Berasia Road",                    contact:"917990114522", cat:"eye"    },
+  { name:"Dr. Swati Dube",              spec:"Eye Surgeon",        addr:"Peergate",                        contact:"917024122181", cat:"eye"    },
+  // PEDIA
+  { name:"Dr. Raj Pediatric Clinic",    spec:"Pediatrics",         addr:"Arera Colony",                    contact:null,           cat:"pedia"  },
+  { name:"Kids Care Hospital",          spec:"Pediatrics",         addr:"Govindpura",                      contact:null,           cat:"pedia"  },
+  { name:"Sanjivani Child Clinic",      spec:"Pediatrics",         addr:"Hoshangabad Road",                contact:null,           cat:"pedia"  },
+  { name:"Dr. Srishti Nair",            spec:"Pediatrician",       addr:"Arera Colony",                    contact:"917000122910", cat:"pedia"  },
+  { name:"Dr. Prerana Tiwari",          spec:"Child Specialist",   addr:"Jawahar Chowk",                   contact:"919516622114", cat:"pedia"  },
+  // NEURO
+  { name:"Bansal Hospital Neurology",   spec:"Neurologist",        addr:"Shahpura",                        contact:null,           cat:"neuro"  },
+  { name:"AIIMS Neurology Wing",        spec:"Neurologist",        addr:"Saket Nagar",                     contact:null,           cat:"neuro"  },
+  { name:"Chirayu Neurology Clinic",    spec:"Neurologist",        addr:"Raisen Road",                     contact:null,           cat:"neuro"  },
+  { name:"Dr. Harish Tiwari",           spec:"Neurologist",        addr:"Shahpura",                        contact:"917990011452", cat:"neuro"  },
+  { name:"Dr. Raghav Ghosh",            spec:"Neurosurgeon",       addr:"Hamidia Road",                    contact:"918172166140", cat:"neuro"  },
+  // CARDIO
+  { name:"Hamidia Hospital Cardiology", spec:"Cardiologist",       addr:"Old City",                        contact:null,           cat:"cardio" },
+  { name:"Bhopal Heart Care Clinic",    spec:"Cardiologist",       addr:"MP Nagar",                        contact:null,           cat:"cardio" },
+  { name:"Shalby Hospital Heart Unit",  spec:"Cardiologist",       addr:"Hoshangabad Road",                contact:null,           cat:"cardio" },
+  { name:"Dr. Rajesh Sharma",           spec:"Cardiologist",       addr:"AIIMS Road",                      contact:"918435922011", cat:"cardio" },
+  { name:"Dr. Sandeep Verma",           spec:"Cardiologist",       addr:"JP Hospital",                     contact:"919981077411", cat:"cardio" },
+  // MULTI
+  { name:"Bansal Hospital",             spec:"Multi-Specialist",   addr:"Shahpura",                        contact:null,           cat:"multi"  },
+  { name:"AIIMS Bhopal",                spec:"Multi-Specialist",   addr:"Saket Nagar",                     contact:null,           cat:"multi"  },
+  { name:"Vardhman Hospital",           spec:"Multi-Specialist",   addr:"Kolar Road",                      contact:null,           cat:"multi"  },
+  { name:"Paliwal Hospital",            spec:"Multi-Specialist",   addr:"Plot 26-27 ISBT, Hoshangabad Rd", contact:null,           cat:"multi"  },
+  { name:"MIMS Hospital Bhopal",        spec:"Multi-Specialist",   addr:"Near RGPV",                       contact:"07552995167",  cat:"multi"  },
+  { name:"Bhopal Children Multi-Speciality Hospital", spec:"Multi-Specialist", addr:"Chunabhatti, Kolar Road", contact:"07554423174", cat:"multi" },
+  { name:"Dr. Meera Gupta",             spec:"Gynaecologist",      addr:"Kolar Road",                      contact:"919826555410", cat:"multi"  },
+  { name:"Dr. Vikram Soni",             spec:"Orthopedic",         addr:"MP Nagar",                        contact:"919755582112", cat:"multi"  },
+  { name:"Dr. Kavita Malhotra",         spec:"Dermatologist",      addr:"Gulmohar",                        contact:"917880044521", cat:"multi"  },
+  { name:"Dr. Arvind Mishra",           spec:"ENT Specialist",     addr:"Raisen Road",                     contact:"919630011521", cat:"multi"  },
+  { name:"Dr. Pooja Thakur",            spec:"General Physician",  addr:"Baghmugaliya",                    contact:"919977011289", cat:"multi"  },
+  { name:"Dr. Namrata Singh",           spec:"Gastroenterologist", addr:"Koh-e-Fiza",                      contact:"917554011002", cat:"multi"  },
+  { name:"Dr. Shubham Jain",            spec:"Urologist",          addr:"Shivaji Nagar",                   contact:"919039944221", cat:"multi"  },
+  { name:"Dr. Ananya Patel",            spec:"Psychiatrist",       addr:"Arera Hills",                     contact:"918447755221", cat:"multi"  },
+  { name:"Dr. Rohit Agarwal",           spec:"Nephrologist",       addr:"Habibganj",                       contact:"917566088001", cat:"multi"  },
+  { name:"Dr. Mohan Prasad",            spec:"Oncologist",         addr:"Indrapuri",                       contact:"919907113552", cat:"multi"  },
+  { name:"Dr. Pankaj Saxena",           spec:"Endocrinologist",    addr:"Board Office Area",               contact:"918810011254", cat:"multi"  },
+  { name:"Dr. Sneha Varma",             spec:"Dentist",            addr:"Sharda Nagar",                    contact:"919098211478", cat:"multi"  },
+  { name:"Dr. Abhishek Rana",           spec:"Physician",          addr:"Minal Residency",                 contact:"918718899001", cat:"multi"  },
+  { name:"Dr. Jaya Shastri",            spec:"Dermatologist",      addr:"TT Nagar",                        contact:"918249100451", cat:"multi"  },
+  { name:"Dr. Krish Malhotra",          spec:"Physiotherapist",    addr:"Shahjehanabad",                   contact:"918812155140", cat:"multi"  },
+  { name:"Dr. Naveen Jain",             spec:"Chest Specialist",   addr:"Roshanpura",                      contact:"919669900214", cat:"multi"  },
+  { name:"Dr. Mehul Soni",              spec:"ENT Surgeon",        addr:"Lalghati",                        contact:"919049077454", cat:"multi"  },
+];
+
+const AVATAR = { eye:"👁️", pedia:"👶", neuro:"🧠", cardio:"❤️", multi:"🏨" };
+const BADGE  = { eye:"badge-eye", pedia:"badge-pedia", neuro:"badge-neuro", cardio:"badge-cardio", multi:"badge-multi" };
+
+function fmtNum(c) {
+  if (!c) return null;
+  const d = c.replace(/\D/g,'');
+  if (d.startsWith('91') && d.length >= 12) return '+' + d.slice(0,2) + ' ' + d.slice(2,7) + ' ' + d.slice(7);
+  if (d.length === 10) return '+91 ' + d.slice(0,5) + ' ' + d.slice(5);
+  return c;
+}
+
+function buildCard(d) {
+  const hasC  = !!d.contact;
+  const disp  = fmtNum(d.contact);
+  const maps  = `https://www.google.com/maps/search/${encodeURIComponent(d.name+' '+d.addr+' Bhopal')}`;
+
+  const actions = hasC
+    ? `<a class="btn-action btn-call"      href="tel:${d.contact}">📞 Call</a>
+       <a class="btn-action btn-whatsapp"  href="https://wa.me/${d.contact}" target="_blank">💬 WhatsApp</a>
+       <a class="btn-action btn-maps"      href="${maps}" target="_blank">📍 Maps</a>`
+    : `<span class="btn-action btn-no-contact">No contact listed</span>
+       <a class="btn-action btn-maps" href="${maps}" target="_blank">📍 Maps</a>`;
+
+  return `
+    <div class="doctor-card" data-search="${(d.name+' '+d.spec+' '+d.addr).toLowerCase()}">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-avatar">${AVATAR[d.cat]||'🏥'}</div>
+        <div class="card-name-wrap">
+          <div class="card-name">${d.name}</div>
+          <div class="card-spec"><span class="badge ${BADGE[d.cat]||''}">${d.spec}</span></div>
+        </div>
+        <span class="card-toggle">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-divider"></div>
+        <div class="card-detail">
+          <span class="card-detail-icon">📍</span>
+          <span class="card-detail-text">${d.addr}, Bhopal</span>
+        </div>
+        ${hasC ? `<div class="card-detail"><span class="card-detail-icon">📞</span><span class="card-detail-text">${disp}</span></div>` : ''}
+        <div class="card-actions">${actions}</div>
+      </div>
+    </div>`;
+}
+
+// ── RENDER ALL ─────────────────────────────────────────────────
+function renderGrids() {
+  const gridMap = { eye:'optha-grid', pedia:'pedia-grid', neuro:'neuro-grid', cardio:'cardio-grid', multi:'multi-grid' };
+
+  // Home: all doctors with staggered delay
+  document.getElementById('home-grid').innerHTML = doctors.map(buildCard).join('');
+  document.querySelectorAll('#home-grid .doctor-card').forEach((c,i) => c.style.animationDelay = (i*0.035)+'s');
+
+  // Specialty grids
+  Object.entries(gridMap).forEach(([cat, gid]) => {
+    const filtered = doctors.filter(d => d.cat === cat);
+    document.getElementById(gid).innerHTML = filtered.map(buildCard).join('');
+    document.querySelectorAll(`#${gid} .doctor-card`).forEach((c,i) => c.style.animationDelay = (i*0.05)+'s');
+  });
+}
+
+// ── ACCORDION ──────────────────────────────────────────────────
+function toggleCard(header) {
+  const body   = header.nextElementSibling;
+  const toggle = header.querySelector('.card-toggle');
+  const wasOpen = body.classList.contains('open');
+
+  header.closest('.cards-grid').querySelectorAll('.card-body.open').forEach(b => b.classList.remove('open'));
+  header.closest('.cards-grid').querySelectorAll('.card-toggle.open').forEach(t => t.classList.remove('open'));
+
+  if (!wasOpen) { body.classList.add('open'); toggle.classList.add('open'); }
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+function showSection(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.querySelector('.nav-tab').classList.add('active');
+  document.getElementById('globalSearch').value = '';
+  filterCards('home-grid','home-no-result','');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── FILTER ─────────────────────────────────────────────────────
+function filterCards(gridId, noResId, query) {
+  const q = query.toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll(`#${gridId} .doctor-card`).forEach(card => {
+    const show = !q || card.dataset.search.includes(q);
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  const noRes = document.getElementById(noResId);
+  if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+}
+
+// ── GLOBAL SEARCH ──────────────────────────────────────────────
+function globalSearchFn() {
+  const q = document.getElementById('globalSearch').value;
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.nav-tab').classList.add('active');
+  filterCards('home-grid','home-no-result', q);
+}
+
+// ── SUGGESTIONS ────────────────────────────────────────────────
+let suggestions = [];
+try { suggestions = JSON.parse(localStorage.getItem('bp_suggestions') || '[]'); } catch(e){}
+
+function renderSuggestions() {
+  const list = document.getElementById('suggestionsList');
+  if (!suggestions.length) {
+    list.innerHTML = '<p class="no-suggestions">No suggestions yet. Be the first to share!</p>';
+    return;
+  }
+  list.innerHTML = suggestions.slice().reverse().map(s => `
+    <div class="suggestion-item">
+      <div class="s-name">👤 ${s.name}</div>
+      <div class="s-text">${s.text}</div>
+      <div class="s-time">🕐 ${s.time}</div>
+    </div>`).join('');
+}
+
+function submitSuggestion() {
+  const name = document.getElementById('suggestName').value.trim();
+  const text = document.getElementById('suggestText').value.trim();
+  if (!text) { alert('Please write something before submitting!'); return; }
+  suggestions.push({
+    name: name || 'Anonymous Visitor',
+    text,
+    time: new Date().toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })
+  });
+  try { localStorage.setItem('bp_suggestions', JSON.stringify(suggestions)); } catch(e){}
+  document.getElementById('suggestName').value = '';
+  document.getElementById('suggestText').value = '';
+  renderSuggestions();
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+renderGrids();
+renderSuggestions();
+</script>
+</body>
+</html>
